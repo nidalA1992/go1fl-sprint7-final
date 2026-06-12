@@ -58,7 +58,7 @@ func TestCafeCount(t *testing.T) {
 		{0, 0},
 		{1, 1},
 		{2, 2},
-		{100, 100},
+		{100, min(len(cafeList["moscow"]), 100)},
 	}
 
 	handler := http.HandlerFunc(mainHandle)
@@ -78,7 +78,7 @@ func TestCafeCount(t *testing.T) {
 			body = strings.Split(bodyStr, ",")
 		}
 
-		assert.Equal(t, min(r.want, len(cafeList[city])), len(body))
+		assert.Len(t, body, r.want)
 	}
 }
 
@@ -107,6 +107,8 @@ func TestCafeSearch(t *testing.T) {
 			body = strings.Split(bodyStr, ",")
 		}
 
+		require.Equal(t, r.wantCount, len(body))
+
 		var match []string
 		for _, c := range body {
 			if strings.Contains(strings.ToLower(c), strings.ToLower(r.search)) {
@@ -114,6 +116,6 @@ func TestCafeSearch(t *testing.T) {
 			}
 		}
 
-		assert.Equal(t, r.wantCount, len(match))
+		assert.Len(t, match, r.wantCount)
 	}
 }
